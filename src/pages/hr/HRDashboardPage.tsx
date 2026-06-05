@@ -9,11 +9,14 @@ import {
   HR_KPIS,
   DISBURSEMENTS,
   MONTHLY_CONTRIBUTIONS,
+  getBlendedReturn,
   formatEgp,
+  formatPct,
 } from '@/lib/data'
 
 export function HRDashboardPage() {
   const maxContrib = Math.max(...MONTHLY_CONTRIBUTIONS.map((m) => m.employer + m.employee))
+  const blendedReturn = getBlendedReturn()
 
   return (
     <div className="page-content">
@@ -41,6 +44,10 @@ export function HRDashboardPage() {
           <div className="panel-head">
             <h2>Portfolio allocation</h2>
             <Link to="/hr/investments" className="btn btn-ghost btn-sm">Manage →</Link>
+          </div>
+          <div className="blended-inline">
+            <span>Blended return (YTD)</span>
+            <strong>{formatPct(blendedReturn)}</strong>
           </div>
           <FundAllocationBar funds={FUNDS} />
         </article>
@@ -104,7 +111,15 @@ export function HRDashboardPage() {
             </Link>
             <Link to="/hr/investments" className="quick-action">
               <span aria-hidden="true">📈</span>
-              Adjust allocation
+              Review allocation
+            </Link>
+            <Link to="/hr/contract" className="quick-action">
+              <span aria-hidden="true">📋</span>
+              View contract
+            </Link>
+            <Link to="/hr/simulator" className="quick-action">
+              <span aria-hidden="true">🧮</span>
+              Pension simulator
             </Link>
             <Link to="/hr/reports" className="quick-action">
               <span aria-hidden="true">📄</span>

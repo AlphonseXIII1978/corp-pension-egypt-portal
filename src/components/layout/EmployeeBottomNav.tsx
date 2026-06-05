@@ -6,7 +6,7 @@ export function EmployeeBottomNav() {
     <nav className="emp-bottom-nav" aria-label="Employee navigation">
       <ul className="emp-bottom-nav-list">
         {EMPLOYEE_NAV_ROUTES.map(({ id, to, end, Icon, label }) => {
-          const featured = id === 'topup'
+          const featured = id === 'add'
           return (
           <li key={id} className={`emp-bottom-nav-item${featured ? ' emp-bottom-nav-item--featured' : ''}`}>
             <NavLink

@@ -57,7 +57,7 @@ export function IconPlan({ className, ...props }: IconProps) {
 export const EMPLOYEE_NAV_ROUTES = [
   { id: 'home', to: '/employee', end: true, Icon: IconHome, label: 'Home' },
   { id: 'savings', to: '/employee/portfolio', end: false, Icon: IconPortfolio, label: 'Savings' },
-  { id: 'topup', to: '/employee/top-up', end: false, Icon: IconTopUp, label: 'Top-Up' },
+  { id: 'add', to: '/employee/add', end: false, Icon: IconTopUp, label: 'Add' },
   { id: 'plan', to: '/employee/retirement', end: false, Icon: IconPlan, label: 'Plan' },
   { id: 'care', to: '/employee/services', end: false, Icon: IconCare, label: 'Care' },
 ] as const

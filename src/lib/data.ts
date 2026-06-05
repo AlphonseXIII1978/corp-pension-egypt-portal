@@ -75,6 +75,42 @@ export const FUNDS: Fund[] = [
   { id: 'usd', name: 'USD Fund', returnPct: 22, allocationPct: 10, color: '#276749' },
 ]
 
+export interface FundReturnDetail {
+  fundId: FundId
+  return1m: number
+  return3m: number
+  returnYtd: number
+  returnSinceInception: number
+}
+
+export const FUND_RETURN_DETAILS: FundReturnDetail[] = [
+  { fundId: 'money-market', return1m: 2.1, return3m: 6.2, returnYtd: 24, returnSinceInception: 89 },
+  { fundId: 'fixed-income', return1m: 2.8, return3m: 7.5, returnYtd: 30, returnSinceInception: 112 },
+  { fundId: 'equities', return1m: 3.2, return3m: 8.1, returnYtd: 31, returnSinceInception: 145 },
+  { fundId: 'gold', return1m: 4.5, return3m: 11.2, returnYtd: 37, returnSinceInception: 168 },
+  { fundId: 'usd', return1m: 1.8, return3m: 5.4, returnYtd: 22, returnSinceInception: 76 },
+]
+
+export const BALANCE_HISTORY = [
+  { month: 'Jun', balance: 142000 },
+  { month: 'Jul', balance: 148500 },
+  { month: 'Aug', balance: 153200 },
+  { month: 'Sep', balance: 158800 },
+  { month: 'Oct', balance: 162400 },
+  { month: 'Nov', balance: 168900 },
+  { month: 'Dec', balance: 174200 },
+  { month: 'Jan', balance: 176800 },
+  { month: 'Feb', balance: 179500 },
+  { month: 'Mar', balance: 182100 },
+  { month: 'Apr', balance: 184600 },
+  { month: 'May', balance: 186420 },
+]
+
+export function getBlendedReturn(): number {
+  const total = FUNDS.reduce((sum, f) => sum + f.allocationPct * f.returnPct, 0)
+  return Math.round((total / 100) * 10) / 10
+}
+
 export const HR_KPIS = [
   { id: 'aum', icon: '💰', value: 'EGP 12.45M', label: 'Total AUM', sub: '+18% vs last year', accent: 'navy' as const },
   { id: 'members', icon: '👥', value: '248', label: 'Active Members', sub: '94% participation', accent: 'teal' as const },

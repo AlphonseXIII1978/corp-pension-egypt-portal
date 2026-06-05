@@ -1,6 +1,18 @@
+import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { FundAllocationBar } from '@/components/ui/FundAllocationBar'
+import { PeriodChart } from '@/components/ui/PeriodChart'
+import { AvailabilityTimeline } from '@/components/ui/AvailabilityTimeline'
+import { ActionCard } from '@/components/employee/ActionCard'
 import { DEMO_EMPLOYEE, FUNDS, TRANSACTIONS, formatEgp, formatPct } from '@/lib/data'
+import { annuityEquivalent } from '@/lib/pensionSimulator'
+import { getActionItems, EMPLOYEE_NOTIFICATIONS, getUnreadCount } from '@/lib/notifications'
+import { AVAILABILITY_EVENTS } from '@/lib/availabilityTimeline'
+import { CHART_PERIODS, getPortfolioContributionHistory, getPortfolioInvestmentHistory, type ChartPeriod, type HistoryPoint } from '@/lib/fundHistory'
+
+function buildPeriodData(getData: (p: ChartPeriod) => HistoryPoint[]): Record<ChartPeriod, HistoryPoint[]> {
+  return Object.fromEntries(CHART_PERIODS.map((p) => [p, getData(p)])) as Record<ChartPeriod, HistoryPoint[]>
+}
 
 const QUICK_STATS = [
   { icon: '🏢', value: `${DEMO_EMPLOYEE.employerPct}%`, label: 'Employer', sub: 'monthly rate' },
@@ -8,16 +20,53 @@ const QUICK_STATS = [
   { icon: '🔒', value: '100%', label: 'Vested', sub: 'employer share' },
 ]
 
+const monthlyContrib = 4200
+
 export function EmployeeHomePage() {
+  const [chartTab, setChartTab] = useState<'investment' | 'contributions'>('investment')
   const recent = TRANSACTIONS.slice(0, 3)
+  const actions = getActionItems(EMPLOYEE_NOTIFICATIONS).slice(0, 3)
+  const unread = getUnreadCount(EMPLOYEE_NOTIFICATIONS)
+
+  const annuity = annuityEquivalent(
+    DEMO_EMPLOYEE.balanceEgp,
+    DEMO_EMPLOYEE.currentAge,
+    DEMO_EMPLOYEE.retirementAge,
+    monthlyContrib,
+  )
+
+  const investmentData = useMemo(() => buildPeriodData(getPortfolioInvestmentHistory), [])
+  const contributionData = useMemo(() => buildPeriodData(getPortfolioContributionHistory), [])
 
   return (
     <div className="emp-page emp-page--home">
+      {actions.length > 0 && (
+        <section className="emp-actions-section" aria-label="Actions to do">
+          <div className="emp-card-head">
+            <h2>Actions to do</h2>
+            <Link to="/employee/notifications" className="emp-link">
+              {unread > 0 ? `${unread} new` : 'See all'}
+            </Link>
+          </div>
+          <div className="action-card-list">
+            {actions.map((action) => (
+              <ActionCard key={action.id} action={action} />
+            ))}
+          </div>
+        </section>
+      )}
+
       <section className="emp-hero" aria-label="Account summary">
         <p className="emp-hero-greeting">Good morning, {DEMO_EMPLOYEE.firstName}</p>
         <p className="emp-hero-label">Total savings</p>
         <p className="emp-hero-balance">{formatEgp(DEMO_EMPLOYEE.balanceEgp)}</p>
         <p className="emp-hero-return">{formatPct(DEMO_EMPLOYEE.ytdReturnPct)} YTD return</p>
+
+        <div className="emp-annuity-equiv">
+          <span className="emp-annuity-label">≈ Annuity at {DEMO_EMPLOYEE.retirementAge}</span>
+          <strong className="emp-annuity-value">{formatEgp(annuity.monthlyAtRetirement)}/mo</strong>
+          <span className="emp-annuity-sub">Illustrative — subject to AXA Egypt product terms</span>
+        </div>
 
         <div className="emp-hero-stats">
           <div className="emp-hero-stat">
@@ -34,9 +83,37 @@ export function EmployeeHomePage() {
           </div>
         </div>
 
-        <Link to="/employee/top-up" className="emp-hero-cta">
-          Top up savings
+        <Link to="/employee/add" className="emp-hero-cta">
+          Add to fund
         </Link>
+      </section>
+
+      <section className="emp-card emp-card--chart">
+        <div className="emp-card-head">
+          <h2>Performance</h2>
+          <div className="emp-chart-tabs">
+            <button
+              type="button"
+              className={`emp-chart-tab${chartTab === 'investment' ? ' emp-chart-tab--active' : ''}`}
+              onClick={() => setChartTab('investment')}
+            >
+              Investment
+            </button>
+            <button
+              type="button"
+              className={`emp-chart-tab${chartTab === 'contributions' ? ' emp-chart-tab--active' : ''}`}
+              onClick={() => setChartTab('contributions')}
+            >
+              Contributions
+            </button>
+          </div>
+        </div>
+        <PeriodChart
+          dataByPeriod={chartTab === 'investment' ? investmentData : contributionData}
+          color={chartTab === 'investment' ? '#38b2ac' : '#2c5282'}
+          height={100}
+          ariaLabel={chartTab === 'investment' ? 'Investment performance' : 'Contribution growth'}
+        />
       </section>
 
       <section className="emp-stat-grid" aria-label="Contribution rates">
@@ -56,6 +133,11 @@ export function EmployeeHomePage() {
           <Link to="/employee/portfolio" className="emp-link">Details</Link>
         </div>
         <FundAllocationBar funds={FUNDS} />
+      </section>
+
+      <section className="emp-card">
+        <AvailabilityTimeline events={AVAILABILITY_EVENTS.slice(0, 3)} title="Upcoming availability" />
+        <Link to="/employee/portfolio" className="emp-link-block">View full timeline →</Link>
       </section>
 
       <section className="emp-card">
@@ -80,6 +162,15 @@ export function EmployeeHomePage() {
           ))}
         </ul>
       </section>
+
+      <Link to="/employee/documents" className="emp-quick-link">
+        <span aria-hidden="true">📄</span>
+        <div>
+          <strong>Document center</strong>
+          <span>Tax certificates & statements</span>
+        </div>
+        <span className="emp-quick-link-arrow">→</span>
+      </Link>
     </div>
   )
 }

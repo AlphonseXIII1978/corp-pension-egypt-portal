@@ -6,6 +6,8 @@ const NAV = [
   { to: '/hr/employees', label: 'Employees', end: false },
   { to: '/hr/contributions', label: 'Contributions', end: false },
   { to: '/hr/investments', label: 'Investments', end: false },
+  { to: '/hr/simulator', label: 'Simulator', end: false },
+  { to: '/hr/contract', label: 'Contract', end: false },
   { to: '/hr/disbursements', label: 'Disbursements', end: false },
   { to: '/hr/reports', label: 'Reports', end: false },
 ] as const
