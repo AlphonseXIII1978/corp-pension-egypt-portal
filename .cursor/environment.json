@@ -1,0 +1,17 @@
+{
+  "name": "Corp Pension Egypt Portal",
+  "install": "npm ci",
+  "terminals": [
+    {
+      "name": "dev-server",
+      "command": "npm run dev",
+      "description": "Vite dev server for the HR + Employee pension portal, served at http://127.0.0.1:5174"
+    }
+  ],
+  "ports": [
+    {
+      "name": "vite-dev",
+      "port": 5174
+    }
+  ]
+}
